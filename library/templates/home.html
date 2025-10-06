@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1 class="text-2xl font-semibold mb-4">Browse Books</h1>
+
+<form method="get" class="mb-6 grid sm:grid-cols-3 gap-3">
+  <input type="text" name="q" value="{{ q }}" placeholder="Search by title or author"
+         class="w-full rounded-xl border p-3" />
+  <select name="category" class="w-full rounded-xl border p-3">
+    <option value="">All categories</option>
+    {% for c in categories %}
+      <option value="{{ c.slug }}" {% if selected_category == c.slug %}selected{% endif %}>{{ c.name }}</option>
+    {% endfor %}
+  </select>
+  <button class="rounded-xl bg-indigo-600 text-white px-4 py-2">Search</button>
+</form>
+
+{% if books %}
+<div class="grid sm:grid-cols-2 md:grid-cols-3 gap-4">
+  {% for b in books %}
+  <a href="{% url 'book_detail' b.pk %}" class="bg-white rounded-2xl shadow hover:shadow-md transition p-4">
+    {% if b.cover %}
+      <img src="{{ b.cover.url }}" alt="{{ b.title }} cover" class="h-48 w-full object-cover rounded-xl mb-3" />
+    {% else %}
+      <div class="h-48 w-full bg-slate-200 rounded-xl mb-3 grid place-items-center">No Cover</div>
+    {% endif %}
+    <h3 class="font-semibold">{{ b.title }}</h3>
+    <p class="text-sm text-slate-600">{{ b.author }}</p>
+    {% if b.category %}<span class="text-xs bg-slate-100 px-2 py-1 rounded">{{ b.category.name }}</span>{% endif %}
+    <p class="text-sm mt-1">⭐ {{ b.average_rating|floatformat:1 }}</p>
+  </a>
+  {% endfor %}
+</div>
+{% else %}
+<p>No books found.</p>
+{% endif %}
+{% endblock %}
